@@ -41,11 +41,26 @@
       let pool = PMS.questions.filter(q => (!topic || q.topic === topic) && (type === 'all' || q.type === type) && (!ids || ids.includes(q.id)));
       return shuffle(pool).slice(0, limit).map(q => this.instance(q));
     },
+    // Mövzunun aid olduğu sahə (PMS-2: Vergi / Mülki / Əmək). PMS-1-də sahə yoxdur.
+    areaOf(topic) { return /^Vergi/.test(topic) ? 'VERGI' : /^Mülki|^Sahibkar/.test(topic) ? 'MULKI' : /^Əmək|^Sosial/.test(topic) ? 'EMEK' : 'X'; },
+    // Rəsmi bölgüyə (blueprint) uyğun seçim; mini sınaqda mütənasib azaldılır.
+    pickByBlueprint(type, count) {
+      const bp = PMS.config.blueprint && PMS.config.blueprint[type];
+      if (!bp) return this.select({ type, limit: count });
+      const full = Object.values(bp).reduce((a, b) => a + b, 0), out = [];
+      Object.entries(bp).forEach(([area, n], i, arr) => {
+        const want = i === arr.length - 1 ? count - out.length : Math.round(n * count / full);
+        const pool = shuffle(PMS.questions.filter(q => q.type === type && this.areaOf(q.topic) === area && !out.includes(q)));
+        out.push(...pool.slice(0, want));
+      });
+      if (out.length < count) out.push(...shuffle(PMS.questions.filter(q => q.type === type && !out.includes(q))).slice(0, count - out.length));
+      return out.map(q => this.instance(q));
+    },
     buildExam(mode) {
       const c = PMS.config[mode];
-      const nGen = Math.round(c.open * PMS.config.generatedShare);
-      const closed = this.select({ type: 'closed', limit: c.closed });
-      const open = shuffle([...this.select({ type: 'open', limit: c.open - nGen }), ...this.generated(nGen)]);
+      const nGen = Math.min(PMS.generators.length ? c.open : 0, Math.round(c.open * PMS.config.generatedShare));
+      const closed = this.pickByBlueprint('closed', c.closed);
+      const open = shuffle([...this.pickByBlueprint('open', c.open - nGen), ...this.generated(nGen)]);
       return { mode, minutes: c.minutes, questions: [...closed, ...open] };
     },
 

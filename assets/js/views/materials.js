@@ -1,6 +1,7 @@
 // Mühazirələr: rəsmi proqramın bəndləri üzrə mündəricat, mühazirə mətni, rəsmi mənbələr və yığcam konspekt.
 PMS.views.materials = function (app, id) {
   const { esc } = PMS.util, S = PMS.materials.sections, K = PMS.materials.konspekt || [], SRC = PMS.sources || {};
+  if (!S.length) { app.innerHTML = '<h1>Mühazirələr</h1><section class="card"><p>Bu mərhələ üçün mühazirələr hazırlanır.</p></section>'; return; }
   const read = new Set(PMS.store.get('read', []));
   const idx = Math.max(0, S.findIndex(s => s.id === id)), s = S[idx];
   const groups = [...new Set(S.map(x => x.group))];
@@ -18,7 +19,7 @@ PMS.views.materials = function (app, id) {
   const k = K.find(x => x.id === s.k);
   const sources = (s.src || []).map(key => SRC[key]).filter(Boolean);
 
-  app.innerHTML = `<h1>Mühazirələr</h1><p class="mut">Rəsmi imtahan proqramının bəndləri üzrə, Maliyyə Nazirliyinin dərc etdiyi standart mətnləri və qanunvericilik əsasında. Oxunub: ${read.size}/${S.length}</p>
+  app.innerHTML = `<h1>Mühazirələr</h1><p class="mut">${PMS.current === 'pms1' ? 'Rəsmi imtahan proqramının bəndləri üzrə, Maliyyə Nazirliyinin dərc etdiyi standart mətnləri və qanunvericilik əsasında.' : 'Rəsmi imtahan proqramının II mərhələ bölmələri üzrə, qüvvədə olan məcəllə və qanunların mətnləri əsasında.'} Oxunub: ${read.size}/${S.length}</p>
   <div class="split">
     <aside class="toc">${groups.map(g => `<p>${esc(g)}</p>${S.filter(x => x.group === g).map(x => `<a href="#/materials/${x.id}" class="${x.id === s.id ? 'on' : ''} ${read.has(x.id) ? 'done' : ''}"><span class="num">${x.n}</span>${esc(x.title)}</a>`).join('')}`).join('')}</aside>
     <article class="card lesson">

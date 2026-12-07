@@ -10,7 +10,7 @@ PMS.views.home = function (app) {
   app.innerHTML = `
   <section class="hero">
     <div><p class="eyebrow">Sertifikat növü: ${esc(PMS.config.certificate)}</p>
-    <h1>PMS I mərhələyə hazırlıq</h1>
+    <h1>${esc(PMS.tracks[PMS.current].short)}: ${esc(PMS.tracks[PMS.current].name.split("—")[1].trim())} — hazırlıq</h1>
     <p class="lead">${cnt.closed} qapalı və ${cnt.open} açıq tapşırıq, üstəgəl hər dəfə yeni rəqəmlərlə yaranan ${cnt.gen} növ hesablama tapşırığı.</p>
     <div class="row">${running ? '<a class="btn" href="#/exam">İmtahana davam et</a>' : '<a class="btn" href="#/exam">Sınaq imtahanına başla</a>'}<a class="btn ghost" href="#/practice">Mövzu üzrə məşq</a></div></div>
   </section>
@@ -29,7 +29,7 @@ PMS.views.home = function (app) {
 
   <section class="card"><h2>${esc(r.title)}</h2><ul>${r.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul></section>
   <section class="card"><h2>İmtahan formatı</h2><ul>${r.format.map(p => `<li>${esc(p)}</li>`).join('')}</ul></section>
-  <section class="card"><h2>10 günlük plan</h2><table>${PMS.materials.plan.map(d => `<tr><td class="nowrap"><b>Gün ${d.day}</b></td><td>${esc(d.task)}</td></tr>`).join('')}</table></section>
+  ${PMS.materials.plan.length ? `<section class="card"><h2>Hazırlıq planı</h2><table>${PMS.materials.plan.map(d => `<tr><td class="nowrap"><b>Gün ${d.day}</b></td><td>${esc(d.task)}</td></tr>`).join('')}</table></section>` : ''}
   <section class="card"><h2>Mənbələr</h2><ul>${r.sources.map(s => `<li><a href="${s}" target="_blank" rel="noopener">${esc(s)}</a></li>`).join('')}</ul>
     <button class="btn ghost small" id="reset">İrəliləyişi sıfırla</button></section>`;
 

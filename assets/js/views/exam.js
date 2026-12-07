@@ -7,11 +7,12 @@ PMS.views.exam = function (app) {
   const left = () => Math.round((st.end - Date.now()) / 1000);
 
   function lobby() {
+    if (!PMS.questions.length) { app.innerHTML = '<h1>Sınaq imtahanı</h1><section class="card"><p>Bu mərhələ üçün sual bankı hazırlanır.</p></section>'; return; }
     const card = (m, title, note) => `<section class="card mode"><h2>${title}</h2>
       <p class="facts"><b>${cfg[m].closed}</b> qapalı · <b>${cfg[m].open}</b> açıq · <b>${cfg[m].minutes}</b> dəqiqə</p><p class="mut">${note}</p>
       <button class="btn ${m === 'mini' ? 'ghost' : ''}" data-m="${m}">Başla</button></section>`;
     app.innerHTML = `<h1>Sınaq imtahanı</h1><p class="mut">DİM-in elektron imtahan üslubunda: suallar arasında sərbəst keçid, işarələmə, qalan vaxt. Səhv cavaba görə bal çıxılmır.</p>
-      <div class="modes">${card('full', 'Tam imtahan', `Rəsmi bal bölgüsü: qapalı tapşırıqlardan 20-si 1 bal, 10-u 2 bal; açıq tapşırıqlardan 8-i 5 bal, 2-si 10 bal — cəmi 100 bal. Keçid həddi ${cfg.passPercent} bal.`)}${card('mini', 'Mini sınaq', 'Qısa yoxlama — gündəlik məşq üçün.')}</div>
+      <div class="modes">${card('full', 'Tam imtahan', `Rəsmi bal bölgüsü: ${['closed','open'].map(t => cfg.points[t].map(([n, p]) => `${n} ${t === 'closed' ? 'qapalı' : 'açıq'} tapşırıq × ${p} bal`).join(', ')).join('; ')} — cəmi 100 bal. Keçid həddi ${cfg.passPercent} bal.`)}${card('mini', 'Mini sınaq', 'Qısa yoxlama — gündəlik məşq üçün.')}</div>
       <section class="card"><h2>Qaydalar</h2><ul><li>Açıq tapşırıqlarda cavabı yalnız rəqəmlə yazın (onluq üçün vergül və ya nöqtə).</li><li>Kalkulyator və qaralama kağızı hazırlayın.</li><li>Vaxt bitdikdə imtahan avtomatik təhvil verilir.</li><li>Səhifəni bağlasanız, imtahan saxlanılır və vaxt davam edir.</li></ul></section>`;
     app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
       const e = bank.buildExam(b.dataset.m);
