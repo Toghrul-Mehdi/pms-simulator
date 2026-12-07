@@ -12,8 +12,8 @@
     document.body.dataset.track = id;
   };
   function route() {
-    const [name, arg] = (location.hash.replace(/^#\/?/, '') || 'home').split('/');
-    if (name === 'pms1' || name === 'pms2') { PMS.setTrack(name); location.hash = '#/' + (arg || 'home'); return; }
+    const parts = (location.hash.replace(/^#\/?/, '') || 'home').split('/'), [name, arg] = parts;
+    if (name === 'pms1' || name === 'pms2') { PMS.setTrack(name); location.hash = '#/' + (parts.slice(1).join('/') || 'home'); return; }
     const chosen = PMS.store.get('track', null);
     const view = name === 'start' || !chosen ? PMS.views.start : (PMS.views[name] || PMS.views.home);
     if (cleanup) { cleanup(); cleanup = null; }

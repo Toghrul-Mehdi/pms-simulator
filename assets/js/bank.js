@@ -25,8 +25,8 @@
       const order = shuffle(q.options.map((_, i) => i));
       return { ...q, options: order.map(i => q.options[i]), answer: order.indexOf(q.answer) };
     },
-    generated(count, topic) {
-      const pool = PMS.generators.filter(g => !topic || g.topic === topic);
+    generated(count, topic, keep) {
+      const pool = PMS.generators.filter(g => (!topic || g.topic === topic) && (!keep || keep(g)));
       if (!pool.length) return [];
       let bag = [];
       while (bag.length < count) bag = bag.concat(shuffle(pool));
@@ -58,9 +58,13 @@
     },
     buildExam(mode) {
       const c = PMS.config[mode];
-      const nGen = Math.min(PMS.generators.length ? c.open : 0, Math.round(c.open * PMS.config.generatedShare));
+      // Açıq tapşırıqlar üçün yalnız blueprint-də olan sahələrin generatorları (PMS-2: yalnız vergi).
+      const bpOpen = PMS.config.blueprint && PMS.config.blueprint.open;
+      const keep = bpOpen ? g => bpOpen[this.areaOf(g.topic)] : null;
+      const gens = PMS.generators.filter(g => !keep || keep(g)).length;
+      const nGen = Math.min(gens ? c.open : 0, Math.round(c.open * PMS.config.generatedShare));
       const closed = this.pickByBlueprint('closed', c.closed);
-      const open = shuffle([...this.pickByBlueprint('open', c.open - nGen), ...this.generated(nGen)]);
+      const open = shuffle([...this.pickByBlueprint('open', c.open - nGen), ...this.generated(nGen, null, keep)]);
       return { mode, minutes: c.minutes, questions: [...closed, ...open] };
     },
 
